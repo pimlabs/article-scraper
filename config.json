@@ -8,10 +8,5 @@
   "visitedFile": "output/visited.json",
   "failedFile": "output/failed.jsonl",
   "outputFormats": ["jsonl"],
-  "selectors": {
-    "title": "h1",
-    "content": "article",
-    "author": ".author, [rel='author']",
-    "date": "time, .date, .published"
-  }
+  "selectors": {}
 }

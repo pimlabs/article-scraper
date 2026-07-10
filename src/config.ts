@@ -19,10 +19,14 @@ export interface ScraperConfig {
   visitedFile: string;
   /** File untuk mencatat URL yang gagal setelah semua retry habis */
   failedFile: string;
-  /** CSS selector untuk field yang mau diambil dari halaman artikel */
+  /**
+   * Override manual per-field, opsional. Default (kosong) = auto-extract
+   * (readability heuristic) tanpa perlu tuning selector sama sekali. Isi
+   * field ini cuma kalau auto-extract salah pilih elemen di situs tertentu.
+   */
   selectors: {
-    title: string;
-    content: string;
+    title?: string;
+    content?: string;
     author?: string;
     date?: string;
   };
@@ -39,12 +43,7 @@ export const defaultConfig: ScraperConfig = {
   outputFile: "output/articles.jsonl",
   visitedFile: "output/visited.json",
   failedFile: "output/failed.jsonl",
-  selectors: {
-    title: "h1",
-    content: "article",
-    author: ".author, [rel='author']",
-    date: "time, .date, .published",
-  },
+  selectors: {},
   outputFormats: ["jsonl"],
 };
 

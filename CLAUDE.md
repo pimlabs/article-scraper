@@ -18,6 +18,10 @@ No test suite or linter is configured in this repo yet.
 - One logical concern per commit (don't batch an unrelated fix with a feature). Split before committing if the working tree has mixed changes.
 - Conventional Commits style subject (`fix(scope): ...`, `feat(scope): ...`, `docs: ...`, `chore: ...`). Body explains *why* when the change isn't self-evident from the diff.
 - Never `--amend` or force-push shared history; always create a new commit.
+- **Branching**: `main` stays clean — no direct commits. Work happens on feature branches (`feat/xxx`, `fix/xxx`), merged into `main` via PR.
+- **Pushing**: push a branch when the feature is solid (working + committed cleanly), not on every commit.
+- **Releases**: tag with SemVer (`vMAJOR.MINOR.PATCH`) once published.
+- **PR review**: required before merging to `main` once this repo has more than one contributor.
 
 ## Architecture
 

@@ -1,4 +1,5 @@
 import { loadConfig } from "./config";
+import { exportMarkdown } from "./exporters/markdown";
 import { FetchError, fetchWithRetry } from "./fetcher";
 import { parseArticle } from "./parser";
 import { runPool } from "./pool";
@@ -43,6 +44,9 @@ async function main() {
       const html = await fetchWithRetry(url, config);
       const article = parseArticle(url, html, config);
       await storage.saveArticle(article);
+      if (config.outputFormats.includes("markdown")) {
+        await exportMarkdown(article, config);
+      }
       done++;
     } catch (err) {
       failed++;

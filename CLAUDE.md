@@ -6,11 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 bun install                        # install deps
-bun run src/index.ts urls.txt 5    # run scraper: <urls-file> <concurrency>
+bun start                          # run scraper (uses urls.txt + config.json, or built-in defaults)
+bun run src/index.ts urls.txt 5    # run with explicit <urls-file> <concurrency> override
 bun run build                      # compile to standalone binary: dist/article-scraper
 ```
 
 No test suite or linter is configured in this repo yet.
+
+## Git conventions
+
+- One logical concern per commit (don't batch an unrelated fix with a feature). Split before committing if the working tree has mixed changes.
+- Conventional Commits style subject (`fix(scope): ...`, `feat(scope): ...`, `docs: ...`, `chore: ...`). Body explains *why* when the change isn't self-evident from the diff.
+- Never `--amend` or force-push shared history; always create a new commit.
 
 ## Architecture
 
@@ -24,7 +31,7 @@ index.ts (CLI entry, loads urls.txt, runs pool)
 ```
 
 - `pool.ts` — `runPool(items, concurrency, handler)`: minimal concurrency-limited worker pool (cursor-based, no external deps). Used to fan out URL processing.
-- `config.ts` — single `ScraperConfig` object (`defaultConfig`) holds all tunables: concurrency, timeout, retries, per-worker delay, user agent, output paths, and the CSS `selectors` (title/content/author/date) that must be adjusted per target site.
+- `config.ts` — `ScraperConfig` type + `defaultConfig` (fallback values, baked into the binary). `loadConfig()` reads `config.json` from cwd at runtime and merges it over the defaults — this is what keeps the compiled binary portable, since selectors/concurrency/etc. can be changed without a rebuild.
 - `storage.ts` — `Storage.init()` loads `output/visited.json` on startup so `index.ts` can filter out already-processed URLs, making reruns resumable. Successful scrapes append to `output/articles.jsonl`; failures append to `output/failed.jsonl` with the failure reason.
 - Each module is designed to be imported standalone (e.g. `fetchWithRetry` + `parseArticle`) if this is later wrapped as an MCP tool — avoid coupling module internals to the CLI flow in `index.ts`.
 

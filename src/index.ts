@@ -1,7 +1,7 @@
 import { loadConfig } from "./config";
 import { exportMarkdown } from "./exporters/markdown";
 import { FetchError, fetchWithRetry } from "./fetcher";
-import { parseArticle } from "./parser";
+import { ParseError, parseArticle } from "./parser";
 import { runPool } from "./pool";
 import { Storage } from "./storage";
 
@@ -42,7 +42,7 @@ async function main() {
   await runPool(urls, config.concurrency, async (url) => {
     try {
       const html = await fetchWithRetry(url, config);
-      const article = parseArticle(url, html, config);
+      const article = await parseArticle(url, html, config);
       await storage.saveArticle(article);
       if (config.outputFormats.includes("markdown")) {
         await exportMarkdown(article, config);
@@ -50,7 +50,10 @@ async function main() {
       done++;
     } catch (err) {
       failed++;
-      const reason = err instanceof FetchError ? err.message : String(err);
+      const reason =
+        err instanceof FetchError || err instanceof ParseError
+          ? err.message
+          : String(err);
       await storage.saveFailed(url, reason);
       console.error(`❌ Gagal: ${url} (${reason})`);
     } finally {

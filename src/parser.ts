@@ -27,7 +27,7 @@ export function parseArticle(
     title: $(title).first().text().trim(),
     content: $(content).first().text().trim().replace(/\s+/g, " "),
     author: author ? $(author).first().text().trim() || undefined : undefined,
-    date: date ? $(date).first().attr("datetime") ?? $(date).first().text().trim() || undefined : undefined,
+    date: date ? ($(date).first().attr("datetime") ?? $(date).first().text().trim()) || undefined : undefined,
     scrapedAt: new Date().toISOString(),
   };
 }

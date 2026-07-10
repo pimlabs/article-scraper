@@ -5,15 +5,25 @@ import { ParseError, parseArticle } from "./parser";
 import { runPool } from "./pool";
 import type { Storage } from "./storage";
 
+export interface ProcessUrlsCallbacks {
+  /** Dipanggil tiap 1 URL selesai (sukses/gagal). done+failed===total di panggilan terakhir. */
+  onProgress?(done: number, failed: number, total: number): void;
+  /** Dipanggil tiap 1 URL gagal, sebelum onProgress buat URL yang sama. */
+  onError?(url: string, reason: string): void;
+}
+
 /**
  * Fetch + parse + simpan tiap URL lewat worker pool. Infra bersama, dipake
  * semua command yang perlu scrape daftar URL (scrape, crawl, dst) — jangan
- * duplikasi loop ini per command.
+ * duplikasi loop ini per command. Gak ada I/O langsung (console/stdout) di
+ * sini — pure orchestration, reporting lewat callback biar bisa dipake tanpa
+ * terminal (mis. MCP tool wrapper nanti).
  */
 export async function processUrls(
   urls: string[],
   config: ScraperConfig,
   storage: Storage,
+  { onProgress, onError }: ProcessUrlsCallbacks = {},
 ): Promise<void> {
   let done = 0;
   let failed = 0;
@@ -34,12 +44,9 @@ export async function processUrls(
           ? err.message
           : String(err);
       await storage.saveFailed(url, reason);
-      console.error(`❌ Gagal: ${url} (${reason})`);
+      onError?.(url, reason);
     } finally {
-      const total = done + failed;
-      process.stdout.write(
-        `\rProgress: ${total}/${urls.length} (✅ ${done}  ❌ ${failed})`,
-      );
+      onProgress?.(done, failed, urls.length);
     }
 
     // delay sopan antar request per worker
@@ -47,8 +54,4 @@ export async function processUrls(
       await new Promise((r) => setTimeout(r, config.delayMs));
     }
   });
-
-  console.log(
-    `\n\nSelesai. Hasil: ${config.outputFile} | Gagal: ${config.failedFile}`,
-  );
 }

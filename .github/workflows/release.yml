@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun test
+      - run: bun run build # single-platform (linux-x64); add a build matrix + `bun build --target` if other platforms are needed
+      - run: mv dist/article-scraper dist/article-scraper-linux-x64
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/article-scraper-linux-x64
+          generate_release_notes: true

@@ -1,3 +1,7 @@
+export type OutputFormat = "jsonl" | "markdown";
+
+const KNOWN_OUTPUT_FORMATS: OutputFormat[] = ["jsonl", "markdown"];
+
 export interface ScraperConfig {
   /** Jumlah worker paralel. Kamu yang atur sesuai kekuatan target server. */
   concurrency: number;
@@ -22,6 +26,8 @@ export interface ScraperConfig {
     author?: string;
     date?: string;
   };
+  /** Format output yang mau ditulis per artikel. "jsonl" (ledger, selalu jalan) aktif default. */
+  outputFormats: OutputFormat[];
 }
 
 export const defaultConfig: ScraperConfig = {
@@ -39,6 +45,7 @@ export const defaultConfig: ScraperConfig = {
     author: ".author, [rel='author']",
     date: "time, .date, .published",
   },
+  outputFormats: ["jsonl"],
 };
 
 /**
@@ -54,6 +61,19 @@ export async function loadConfig(path = "config.json"): Promise<ScraperConfig> {
   }
 
   const overrides = (await file.json()) as Partial<ScraperConfig>;
+
+  if (overrides.outputFormats) {
+    const valid = overrides.outputFormats.filter((f) => {
+      const ok = KNOWN_OUTPUT_FORMATS.includes(f);
+      if (!ok)
+        console.warn(
+          `config.json: outputFormats value tidak dikenal, di-skip: "${f}"`,
+        );
+      return ok;
+    });
+    overrides.outputFormats = valid;
+  }
+
   return {
     ...defaultConfig,
     ...overrides,

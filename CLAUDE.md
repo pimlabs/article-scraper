@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 bun install                        # install deps
-bun start                          # run scraper (uses urls.txt + config.json, or built-in defaults)
-bun run src/index.ts urls.txt 5    # run with explicit <urls-file> <concurrency> override
+bun start                                    # run scraper (uses urls.txt + config.json, or built-in defaults)
+bun run src/index.ts scrape urls.txt -c 5    # run with explicit <urls-file> and concurrency override
 bun run build                      # compile to standalone binary: dist/article-scraper
 bun run lint                       # Biome check (lint + format + import order)
 bun run lint:fix                   # Biome check --write
@@ -35,13 +35,15 @@ Two layers, don't mix them:
 
 ## Architecture
 
-Bun + TypeScript CLI scraper. Pipeline per URL, run through a worker pool:
+Bun + TypeScript CLI scraper. Subcommand-dispatch entry, pipeline per URL run through a worker pool:
 
 ```
-index.ts (CLI entry, loads urls.txt, runs pool)
-  -> fetcher.ts  fetchWithRetry()  — fetch with timeout + exponential backoff, throws FetchError
-  -> parser.ts   parseArticle()    — cheerio extraction using config.selectors
-  -> storage.ts  Storage class     — append JSONL + dedup tracking
+index.ts (subcommand dispatcher, node:util parseArgs)
+  -> commands/scrape.ts  runScrapeCommand()  — loads urls.txt, calls pipeline.ts
+  -> pipeline.ts         processUrls()       — shared worker-pool loop, reused by every command
+       -> fetcher.ts  fetchWithRetry()  — fetch with timeout + exponential backoff, throws FetchError
+       -> parser.ts   parseArticle()    — auto-extraction (readability), config.selectors as optional override
+       -> storage.ts  Storage class     — append JSONL + dedup tracking
 ```
 
 - `pool.ts` — `runPool(items, concurrency, handler)`: minimal concurrency-limited worker pool (cursor-based, no external deps). Used to fan out URL processing.

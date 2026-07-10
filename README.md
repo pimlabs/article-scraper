@@ -17,7 +17,7 @@ bun install
 bun start
 ```
 
-Default: `urls.txt` + concurrency dari `config.json`. Override lewat argumen: `bun start urls-lain.txt 10` (`10` = jumlah worker paralel, override sementara tanpa ubah file).
+`bun start` = `bun run src/index.ts scrape` (subcommand `scrape`, urls-file default `urls.txt`). Override urls-file + concurrency lewat argumen: `bun run src/index.ts scrape urls-lain.txt -c 10` (`-c`/`--concurrency` = jumlah worker paralel, override sementara tanpa ubah `config.json`).
 
 Kalau `config.json` tidak ada, scraper jalan pakai default bawaan di `src/config.ts`.
 
@@ -60,12 +60,17 @@ Binary ini bisa dipindah ke mesin lain tanpa perlu install Bun/Node — cocok bu
 
 ```
 src/
-├── config.ts    # semua pengaturan: concurrency, timeout, retry, selector
-├── fetcher.ts   # fetch + timeout + retry + backoff
-├── parser.ts    # auto-extract artikel (readability) + override selector opsional
-├── pool.ts      # worker pool (concurrency control)
-├── storage.ts   # simpan hasil (JSONL) + dedup tracking
-└── index.ts     # entry point / CLI
+├── index.ts          # CLI entry: subcommand dispatch (scrape, ...)
+├── commands/
+│   └── scrape.ts      # subcommand scrape: parseArgs, load urls.txt, jalanin pipeline
+├── pipeline.ts        # processUrls() — worker-pool loop, dipakai semua command
+├── config.ts          # semua pengaturan: concurrency, timeout, retry, selector
+├── fetcher.ts         # fetch + timeout + retry + backoff
+├── parser.ts          # auto-extract artikel (readability) + override selector opsional
+├── pool.ts            # worker pool (concurrency control)
+├── storage.ts         # simpan hasil (JSONL) + dedup tracking
+└── exporters/
+    └── markdown.ts     # export .md opsional
 ```
 
 Tiap fungsi terpisah per file dengan tanggung jawab jelas — kalau nanti mau dibungkus jadi MCP tool, tinggal import `fetchWithRetry` + `parseArticle` ke dalam tool handler MCP tanpa ubah logic inti.

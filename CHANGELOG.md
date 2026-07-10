@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 ### Changed
 - **BREAKING**: extraction engine switched from selector-only to auto-extraction (`@extractus/article-extractor`, readability heuristic) as the default, with `config.selectors` now an optional per-field override instead of a required/default-baked config. `parseArticle` is now `async`.
 - **BREAKING**: an article whose title/content is still empty after auto-extraction + overrides is now recorded in `output/failed.jsonl` (throws `ParseError`) instead of being saved as an empty row in `output/articles.jsonl`.
+- **BREAKING**: CLI is now subcommand-based — `bun run src/index.ts urls.txt 5` becomes `bun run src/index.ts scrape urls.txt -c 5`. `bun start` still works unchanged (script updated to include the `scrape` subcommand). `-h`/`--help` and unknown-subcommand handling added.
 
 ### Fixed
 - Operator precedence bug in `parser.ts` date extraction (`??` mixed with `||`).

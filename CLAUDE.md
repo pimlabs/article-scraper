@@ -9,9 +9,12 @@ bun install                        # install deps
 bun start                          # run scraper (uses urls.txt + config.json, or built-in defaults)
 bun run src/index.ts urls.txt 5    # run with explicit <urls-file> <concurrency> override
 bun run build                      # compile to standalone binary: dist/article-scraper
+bun run lint                       # Biome check (lint + format + import order)
+bun run lint:fix                   # Biome check --write
+bun test                           # bun:test (co-located *.test.ts files, e.g. src/parser.test.ts)
 ```
 
-No test suite or linter is configured in this repo yet.
+CI (`.github/workflows/ci.yml`) runs lint + test + build on push/PR to `main`. Releases (`.github/workflows/release.yml`) trigger on `v*.*.*` tags: build + attach the binary to a GitHub Release.
 
 ## Git conventions
 
@@ -20,8 +23,15 @@ No test suite or linter is configured in this repo yet.
 - Never `--amend` or force-push shared history; always create a new commit.
 - **Branching**: `main` stays clean — no direct commits. Work happens on feature branches (`feat/xxx`, `fix/xxx`), merged into `main` via PR.
 - **Pushing**: push a branch when the feature is solid (working + committed cleanly), not on every commit.
-- **Releases**: tag with SemVer (`vMAJOR.MINOR.PATCH`) once published.
+- **Releases**: tag with SemVer (`vMAJOR.MINOR.PATCH`) once published; update `CHANGELOG.md` (Keep a Changelog format) before tagging — the tag push triggers the release workflow.
 - **PR review**: required before merging to `main` once this repo has more than one contributor.
+
+## Planning workflow
+
+Two layers, don't mix them:
+
+- `ROADMAP.md` — high-level milestones, updated as milestones/status change. Not a place for implementation detail.
+- OpenSpec changes (`openspec/changes/<name>/`) — per-feature spec, created via the `openspec-propose`/`opsx:propose` skill when a roadmap item is ready to build, then archived via `openspec-archive-change` when done. Update the corresponding `ROADMAP.md` line when a change's status changes.
 
 ## Architecture
 

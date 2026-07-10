@@ -24,9 +24,16 @@ Kalau `config.json` tidak ada, scraper jalan pakai default bawaan di `src/config
 
 ## Output
 
-- `output/articles.jsonl` — hasil scraping, 1 artikel per baris (JSON)
+- `output/articles.jsonl` — hasil scraping, 1 artikel per baris (JSON), selalu ditulis (source of truth, dipakai buat resume)
 - `output/failed.jsonl` — URL yang gagal setelah semua retry, beserta alasannya
 - `output/visited.json` — tracking URL yang sudah diproses, dipakai untuk **resume** kalau proses terhenti (jalankan ulang command yang sama, URL yang sudah selesai otomatis di-skip)
+- `output/md/<slug>-<hash>.md` — opsional, 1 file Markdown per artikel (frontmatter + heading + isi). Aktifkan lewat `outputFormats` di `config.json`:
+
+  ```json
+  "outputFormats": ["jsonl", "markdown"]
+  ```
+
+  Konversi HTML→Markdown best-effort (pakai `turndown`) — kualitasnya tergantung kerapian HTML situs sumber. Export Markdown gagal (mis. disk penuh) tidak bikin artikel dianggap gagal — tetap tercatat sukses di JSONL, cuma warning di log.
 
 ## Build jadi single binary
 

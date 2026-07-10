@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "start": "bun run src/index.ts",
+    "start": "bun run src/index.ts scrape",
     "build": "bun build ./src/index.ts --compile --outfile dist/article-scraper",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

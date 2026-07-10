@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "start": "bun run src/index.ts",
-    "build": "bun build ./src/index.ts --compile --outfile dist/article-scraper"
+    "build": "bun build ./src/index.ts --compile --outfile dist/article-scraper",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "bun test"
   },
   "dependencies": {
     "cheerio": "^1.0.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.3",
     "@types/bun": "latest"
   }
 }

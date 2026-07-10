@@ -1,8 +1,8 @@
 import { loadConfig } from "./config";
-import { fetchWithRetry, FetchError } from "./fetcher";
+import { FetchError, fetchWithRetry } from "./fetcher";
 import { parseArticle } from "./parser";
-import { Storage } from "./storage";
 import { runPool } from "./pool";
+import { Storage } from "./storage";
 
 async function loadUrls(path: string): Promise<string[]> {
   const text = await Bun.file(path).text();
@@ -30,7 +30,9 @@ async function main() {
 
   const urls = allUrls.filter((u) => !storage.isVisited(u));
 
-  console.log(`Total URL: ${allUrls.length} | Sudah selesai sebelumnya: ${allUrls.length - urls.length} | Akan diproses: ${urls.length}`);
+  console.log(
+    `Total URL: ${allUrls.length} | Sudah selesai sebelumnya: ${allUrls.length - urls.length} | Akan diproses: ${urls.length}`,
+  );
   console.log(`Concurrency: ${config.concurrency} worker\n`);
 
   let done = 0;
@@ -49,7 +51,9 @@ async function main() {
       console.error(`❌ Gagal: ${url} (${reason})`);
     } finally {
       const total = done + failed;
-      process.stdout.write(`\rProgress: ${total}/${urls.length} (✅ ${done}  ❌ ${failed})`);
+      process.stdout.write(
+        `\rProgress: ${total}/${urls.length} (✅ ${done}  ❌ ${failed})`,
+      );
     }
 
     // delay sopan antar request per worker
@@ -58,7 +62,9 @@ async function main() {
     }
   });
 
-  console.log(`\n\nSelesai. Hasil: ${config.outputFile} | Gagal: ${config.failedFile}`);
+  console.log(
+    `\n\nSelesai. Hasil: ${config.outputFile} | Gagal: ${config.failedFile}`,
+  );
 }
 
 main().catch((err) => {

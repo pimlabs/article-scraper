@@ -1,7 +1,7 @@
-import { mkdir, appendFile } from "node:fs/promises";
+import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { Article } from "./parser";
 import type { ScraperConfig } from "./config";
+import type { Article } from "./parser";
 
 export class Storage {
   private visited = new Set<string>();
@@ -32,15 +32,12 @@ export class Storage {
   async saveFailed(url: string, reason: string) {
     await appendLine(
       this.config.failedFile,
-      JSON.stringify({ url, reason, failedAt: new Date().toISOString() })
+      JSON.stringify({ url, reason, failedAt: new Date().toISOString() }),
     );
   }
 
   private async persistVisited() {
-    await Bun.write(
-      this.config.visitedFile,
-      JSON.stringify([...this.visited])
-    );
+    await Bun.write(this.config.visitedFile, JSON.stringify([...this.visited]));
   }
 }
 

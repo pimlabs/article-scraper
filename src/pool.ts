@@ -5,7 +5,7 @@
 export async function runPool<T>(
   items: T[],
   concurrency: number,
-  handler: (item: T, index: number) => Promise<void>
+  handler: (item: T, index: number) => Promise<void>,
 ): Promise<void> {
   let cursor = 0;
 
@@ -16,6 +16,9 @@ export async function runPool<T>(
     }
   }
 
-  const workers = Array.from({ length: Math.min(concurrency, items.length) }, worker);
+  const workers = Array.from(
+    { length: Math.min(concurrency, items.length) },
+    worker,
+  );
   await Promise.all(workers);
 }

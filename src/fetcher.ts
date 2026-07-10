@@ -1,7 +1,11 @@
 import type { ScraperConfig } from "./config";
 
 export class FetchError extends Error {
-  constructor(message: string, public url: string, public cause?: unknown) {
+  constructor(
+    message: string,
+    public url: string,
+    public cause?: unknown,
+  ) {
     super(message);
     this.name = "FetchError";
   }
@@ -13,7 +17,7 @@ export class FetchError extends Error {
  */
 export async function fetchWithRetry(
   url: string,
-  config: ScraperConfig
+  config: ScraperConfig,
 ): Promise<string> {
   let lastError: unknown;
 
@@ -47,6 +51,6 @@ export async function fetchWithRetry(
   throw new FetchError(
     `Gagal fetch setelah ${config.maxRetries + 1} percobaan`,
     url,
-    lastError
+    lastError,
   );
 }

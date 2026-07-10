@@ -4,3 +4,8 @@ output/
 .env
 *.log
 .claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

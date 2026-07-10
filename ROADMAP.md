@@ -7,7 +7,7 @@ High-level milestones. Each feature/work item gets defined as an OpenSpec change
 Goal: reliable single-machine scraper with resumable, config-driven runs.
 
 - [x] Worker pool + retry/backoff fetcher
-- [x] Cheerio-based selector extraction
+- [x] Auto-extraction (readability heuristic, `@extractus/article-extractor`) as the default engine, `config.selectors` as optional per-field override — see `openspec/changes/archive/2026-07-10-adopt-article-extractor/`
 - [x] JSONL output + resumable dedup (`visited.json`)
 - [x] External `config.json` (portable compiled binary, no rebuild to change target site)
 - [x] Lint/format (Biome), test scaffold (`bun:test`), CI

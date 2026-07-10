@@ -11,8 +11,7 @@ bun install
 ## Pakai
 
 1. Isi `urls.txt` dengan daftar URL artikel (1 URL per baris).
-2. Sesuaikan CSS selector di `config.json` (bagian `selectors`) dengan struktur HTML situs targetmu — title, content, author, date. File ini dibaca saat runtime, jadi tidak perlu rebuild kalau ganti target situs.
-3. Jalankan:
+2. Jalankan:
 
 ```bash
 bun start
@@ -21,6 +20,19 @@ bun start
 Default: `urls.txt` + concurrency dari `config.json`. Override lewat argumen: `bun start urls-lain.txt 10` (`10` = jumlah worker paralel, override sementara tanpa ubah file).
 
 Kalau `config.json` tidak ada, scraper jalan pakai default bawaan di `src/config.ts`.
+
+### Extraction: auto, tanpa config
+
+Title/content/author/date diambil otomatis pakai readability heuristic (`@extractus/article-extractor`) — gak perlu setting CSS selector per situs, langsung jalan lintas situs. Kalau heuristik salah pilih elemen di situs tertentu, override manual per-field lewat `config.json`:
+
+```json
+"selectors": {
+  "title": "h3.page-title",
+  "content": ".entry-content"
+}
+```
+
+Field yang gak diisi tetap pakai hasil auto-extract; cuma field yang di-override yang kepake CSS selector manual. Kalau title/content tetep kosong setelah auto-extract + override (mis. bukan halaman artikel), URL dicatat di `output/failed.jsonl`, bukan disimpen sbg baris JSONL kosong.
 
 ## Output
 
@@ -50,7 +62,7 @@ Binary ini bisa dipindah ke mesin lain tanpa perlu install Bun/Node — cocok bu
 src/
 ├── config.ts    # semua pengaturan: concurrency, timeout, retry, selector
 ├── fetcher.ts   # fetch + timeout + retry + backoff
-├── parser.ts    # extract field artikel pakai cheerio
+├── parser.ts    # auto-extract artikel (readability) + override selector opsional
 ├── pool.ts      # worker pool (concurrency control)
 ├── storage.ts   # simpan hasil (JSONL) + dedup tracking
 └── index.ts     # entry point / CLI

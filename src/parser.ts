@@ -5,6 +5,7 @@ export interface Article {
   url: string;
   title: string;
   content: string;
+  contentHtml: string;
   author?: string;
   date?: string;
   scrapedAt: string;
@@ -26,6 +27,7 @@ export function parseArticle(
     url,
     title: $(title).first().text().trim(),
     content: $(content).first().text().trim().replace(/\s+/g, " "),
+    contentHtml: $(content).first().html() ?? "",
     author: author ? $(author).first().text().trim() || undefined : undefined,
     date: date
       ? ($(date).first().attr("datetime") ?? $(date).first().text().trim()) ||

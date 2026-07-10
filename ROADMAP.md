@@ -10,7 +10,8 @@ Goal: reliable single-machine scraper with resumable, config-driven runs.
 - [x] Cheerio-based selector extraction
 - [x] JSONL output + resumable dedup (`visited.json`)
 - [x] External `config.json` (portable compiled binary, no rebuild to change target site)
-- [ ] Lint/format (Biome), test scaffold (`bun:test`), CI — status: proposed
+- [x] Lint/format (Biome), test scaffold (`bun:test`), CI
+- [x] Markdown export (`outputFormats: ["jsonl", "markdown"]`) — see `openspec/changes/archive/2026-07-10-add-markdown-export/`
 - [ ] First tagged release (`v0.1.0`) — status: not started
 
 ## M2 — Public release under pimlabs
@@ -23,4 +24,7 @@ Goal: publish to GitHub under the pimlabs org with a working release pipeline.
 
 ## Backlog (not scheduled)
 
+- Listing/category page crawl + pagination discovery (find article URLs from a listing page instead of manually curating `urls.txt`)
+- DOCX export (`outputFormats`)
+- PDF export (`outputFormats`)
 - MCP tool wrapper around `fetchWithRetry` + `parseArticle` (modules already designed standalone for this)

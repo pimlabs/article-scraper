@@ -40,3 +40,23 @@ export const defaultConfig: ScraperConfig = {
     date: "time, .date, .published",
   },
 };
+
+/**
+ * Load config dari file eksternal (default: config.json di cwd), di-merge
+ * di atas defaultConfig. File ini yang boleh diedit user tanpa sentuh kode —
+ * penting supaya binary hasil `bun run build` tetap portable (ganti target
+ * situs tidak perlu rebuild).
+ */
+export async function loadConfig(path = "config.json"): Promise<ScraperConfig> {
+  const file = Bun.file(path);
+  if (!(await file.exists())) {
+    return defaultConfig;
+  }
+
+  const overrides = (await file.json()) as Partial<ScraperConfig>;
+  return {
+    ...defaultConfig,
+    ...overrides,
+    selectors: { ...defaultConfig.selectors, ...overrides.selectors },
+  };
+}

@@ -11,14 +11,16 @@ bun install
 ## Pakai
 
 1. Isi `urls.txt` dengan daftar URL artikel (1 URL per baris).
-2. Sesuaikan CSS selector di `src/config.ts` (bagian `selectors`) dengan struktur HTML situs targetmu — title, content, author, date.
+2. Sesuaikan CSS selector di `config.json` (bagian `selectors`) dengan struktur HTML situs targetmu — title, content, author, date. File ini dibaca saat runtime, jadi tidak perlu rebuild kalau ganti target situs.
 3. Jalankan:
 
 ```bash
-bun run src/index.ts urls.txt 5
+bun start
 ```
 
-Angka `5` di akhir = jumlah worker paralel. Ubah sesuai kebutuhan/kekuatan server target.
+Default: `urls.txt` + concurrency dari `config.json`. Override lewat argumen: `bun start urls-lain.txt 10` (`10` = jumlah worker paralel, override sementara tanpa ubah file).
+
+Kalau `config.json` tidak ada, scraper jalan pakai default bawaan di `src/config.ts`.
 
 ## Output
 

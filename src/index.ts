@@ -1,4 +1,4 @@
-import { defaultConfig } from "./config";
+import { loadConfig } from "./config";
 import { fetchWithRetry, FetchError } from "./fetcher";
 import { parseArticle } from "./parser";
 import { Storage } from "./storage";
@@ -18,9 +18,10 @@ async function main() {
   const urlsPath = process.argv[2] ?? "urls.txt";
   const concurrencyArg = process.argv[3];
 
+  const base = await loadConfig();
   const config = {
-    ...defaultConfig,
-    concurrency: concurrencyArg ? Number(concurrencyArg) : defaultConfig.concurrency,
+    ...base,
+    concurrency: concurrencyArg ? Number(concurrencyArg) : base.concurrency,
   };
 
   const allUrls = await loadUrls(urlsPath);

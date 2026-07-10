@@ -1,0 +1,66 @@
+import { defaultConfig } from "./config";
+import { fetchWithRetry, FetchError } from "./fetcher";
+import { parseArticle } from "./parser";
+import { Storage } from "./storage";
+import { runPool } from "./pool";
+
+async function loadUrls(path: string): Promise<string[]> {
+  const text = await Bun.file(path).text();
+  return text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+async function main() {
+  // --- Ambil argumen CLI ---
+  // Usage: bun run src/index.ts urls.txt [concurrency]
+  const urlsPath = process.argv[2] ?? "urls.txt";
+  const concurrencyArg = process.argv[3];
+
+  const config = {
+    ...defaultConfig,
+    concurrency: concurrencyArg ? Number(concurrencyArg) : defaultConfig.concurrency,
+  };
+
+  const allUrls = await loadUrls(urlsPath);
+  const storage = new Storage(config);
+  await storage.init();
+
+  const urls = allUrls.filter((u) => !storage.isVisited(u));
+
+  console.log(`Total URL: ${allUrls.length} | Sudah selesai sebelumnya: ${allUrls.length - urls.length} | Akan diproses: ${urls.length}`);
+  console.log(`Concurrency: ${config.concurrency} worker\n`);
+
+  let done = 0;
+  let failed = 0;
+
+  await runPool(urls, config.concurrency, async (url) => {
+    try {
+      const html = await fetchWithRetry(url, config);
+      const article = parseArticle(url, html, config);
+      await storage.saveArticle(article);
+      done++;
+    } catch (err) {
+      failed++;
+      const reason = err instanceof FetchError ? err.message : String(err);
+      await storage.saveFailed(url, reason);
+      console.error(`❌ Gagal: ${url} (${reason})`);
+    } finally {
+      const total = done + failed;
+      process.stdout.write(`\rProgress: ${total}/${urls.length} (✅ ${done}  ❌ ${failed})`);
+    }
+
+    // delay sopan antar request per worker
+    if (config.delayMs > 0) {
+      await new Promise((r) => setTimeout(r, config.delayMs));
+    }
+  });
+
+  console.log(`\n\nSelesai. Hasil: ${config.outputFile} | Gagal: ${config.failedFile}`);
+}
+
+main().catch((err) => {
+  console.error("Fatal error:", err);
+  process.exit(1);
+});

@@ -1,0 +1,50 @@
+# Article Scraper (Bun + TypeScript)
+
+Scraper artikel paralel untuk situs statis, dengan worker pool, retry, dan dedup otomatis.
+
+## Setup
+
+```bash
+bun install
+```
+
+## Pakai
+
+1. Isi `urls.txt` dengan daftar URL artikel (1 URL per baris).
+2. Sesuaikan CSS selector di `src/config.ts` (bagian `selectors`) dengan struktur HTML situs targetmu — title, content, author, date.
+3. Jalankan:
+
+```bash
+bun run src/index.ts urls.txt 5
+```
+
+Angka `5` di akhir = jumlah worker paralel. Ubah sesuai kebutuhan/kekuatan server target.
+
+## Output
+
+- `output/articles.jsonl` — hasil scraping, 1 artikel per baris (JSON)
+- `output/failed.jsonl` — URL yang gagal setelah semua retry, beserta alasannya
+- `output/visited.json` — tracking URL yang sudah diproses, dipakai untuk **resume** kalau proses terhenti (jalankan ulang command yang sama, URL yang sudah selesai otomatis di-skip)
+
+## Build jadi single binary
+
+```bash
+bun run build
+# hasil: dist/article-scraper
+```
+
+Binary ini bisa dipindah ke mesin lain tanpa perlu install Bun/Node — cocok buat deploy atau dijadikan basis MCP server nanti.
+
+## Struktur
+
+```
+src/
+├── config.ts    # semua pengaturan: concurrency, timeout, retry, selector
+├── fetcher.ts   # fetch + timeout + retry + backoff
+├── parser.ts    # extract field artikel pakai cheerio
+├── pool.ts      # worker pool (concurrency control)
+├── storage.ts   # simpan hasil (JSONL) + dedup tracking
+└── index.ts     # entry point / CLI
+```
+
+Tiap fungsi terpisah per file dengan tanggung jawab jelas — kalau nanti mau dibungkus jadi MCP tool, tinggal import `fetchWithRetry` + `parseArticle` ke dalam tool handler MCP tanpa ubah logic inti.

@@ -1,20 +1,11 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  Tech stack: Bun + TypeScript, cheerio for HTML parsing, no framework.
+  Distributed as a standalone compiled binary (`bun run build`), not an npm package.
+  Conventional Commits, one concern per commit (see CLAUDE.md Git conventions).
+  Domain: parallel article scraper with worker pool, retry/backoff, resumable via visited.json.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  tasks:
+    - Keep each module (fetcher/parser/pool/storage) independently importable — don't couple to index.ts

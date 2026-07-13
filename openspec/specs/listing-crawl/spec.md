@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Crawl subcommand
-The CLI SHALL support `bun run src/index.ts crawl <listing-url> [maxPages] [concurrency]` as a distinct mode from the existing `[urls-file] [concurrency]` invocation, selected when the first argument is the literal string `crawl`.
+The CLI SHALL support `bun run src/index.ts crawl <listing-url> [-m|--max-pages N] [-c|--concurrency N]` as a distinct subcommand from `scrape`, registered in the dispatcher and selected when the first argument is the literal string `crawl`.
 
 #### Scenario: Crawl mode selected
 - **WHEN** the CLI is invoked with `crawl` as the first argument and a listing URL as the second

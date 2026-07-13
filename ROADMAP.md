@@ -14,7 +14,7 @@ Goal: reliable single-machine scraper with resumable, config-driven runs.
 - [x] Markdown export (`outputFormats: ["jsonl", "markdown"]`) — see `openspec/changes/archive/2026-07-10-add-markdown-export/`
 - [x] Subcommand-based CLI (`scrape` subcommand, `node:util` parseArgs, shared `pipeline.ts`) — see `openspec/changes/archive/2026-07-10-restructure-cli-subcommands/`
 - [x] Module-first pipeline (no console I/O in `pipeline.ts`/`resolveScrapeRun`, injectable reporting callbacks) — see `openspec/changes/archive/2026-07-10-decouple-cli-io/`
-- [ ] Listing/category page crawl + pagination discovery (`crawl` subcommand) — status: proposed, see `openspec/changes/add-listing-crawl/`
+- [x] Listing/category page crawl + pagination discovery (`crawl` subcommand) — see `openspec/changes/archive/2026-07-13-add-listing-crawl/`
 - [ ] First tagged release (`v0.1.0`) — status: not started
 
 ## M2 — Public release under pimlabs

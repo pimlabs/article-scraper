@@ -1,3 +1,4 @@
+import { runCrawlCommand } from "./commands/crawl";
 import { runScrapeCommand } from "./commands/scrape";
 
 function printUsage(): void {
@@ -6,9 +7,10 @@ function printUsage(): void {
       "Usage: article-scraper <command> [options]",
       "",
       "Commands:",
-      "  scrape [urls-file] [-c|--concurrency N]   Scrape articles from a list of URLs (default: urls.txt)",
+      "  scrape [urls-file] [-c|--concurrency N]              Scrape articles from a list of URLs (default: urls.txt)",
+      "  crawl <listing-url> [-m|--max-pages N] [-c N]         Discover article URLs from a listing page + pagination, then scrape them",
       "",
-      "  -h, --help                                Show this help",
+      "  -h, --help                                            Show this help",
     ].join("\n"),
   );
 }
@@ -29,6 +31,9 @@ async function main() {
   switch (cmd) {
     case "scrape":
       await runScrapeCommand(rest);
+      break;
+    case "crawl":
+      await runCrawlCommand(rest);
       break;
     default:
       console.error(`Command tidak dikenal: "${cmd}"\n`);

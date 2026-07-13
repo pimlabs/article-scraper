@@ -9,22 +9,23 @@ bun install
 ## Menjalankan scraper
 
 ```bash
-bun run src/index.ts urls.txt 5
+bun start
+# atau eksplisit:
+bun run src/index.ts scrape urls.txt -c 5
+bun run src/index.ts crawl https://situs.com/category/artikel -m 3
 ```
 
 ## Struktur kode
 
-Lihat [CLAUDE.md](CLAUDE.md) untuk arsitektur lengkap (pipeline fetcher → parser → storage, worker pool, config).
+Lihat [CLAUDE.md](CLAUDE.md) untuk arsitektur lengkap (dispatcher → commands → pipeline → core engine, worker pool, config).
 
 ## Alur kontribusi
 
 1. Fork/branch dari `main`.
-2. Buat perubahan. Jaga tiap modul (`fetcher.ts`, `parser.ts`, `pool.ts`, `storage.ts`) tetap bisa diimport berdiri sendiri — jangan couple ke `index.ts`.
-3. Test manual dengan jalanin scraper terhadap beberapa URL sebelum submit.
+2. Buat perubahan. Jaga tiap modul di `src/core/` (`fetcher.ts`, `parser.ts`, `pool.ts`, `storage.ts`, `crawler.ts`) tetap bisa diimport berdiri sendiri — jangan couple ke `commands/`. Command handler (`commands/*.ts`) idealnya kepisah jadi `resolve*Run()` (pure, no console I/O) + `run*Command()` (argv + console, CLI shell) — lihat `commands/scrape.ts`/`commands/crawl.ts` sbg contoh.
+3. Jalankan `bun run lint` dan `bun test` sebelum submit — semua modul di `src/core/` dan `src/commands/` punya test co-located (`*.test.ts`), tambahin test buat perubahan baru.
 4. Commit dengan pesan jelas, jelasin *kenapa* kalau perubahan tidak obvious.
 5. Buka pull request ke `main`.
-
-Belum ada test suite atau linter otomatis di repo ini — review manual jadi andalan sampai itu ditambahkan.
 
 ## Melaporkan bug
 

@@ -1,6 +1,6 @@
 import { extractFromHtml } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
-import type { ScraperConfig } from "./config";
+import type { ScraperConfig } from "../config";
 
 export interface Article {
   url: string;

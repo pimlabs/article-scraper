@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import type { ScraperConfig } from "./config";
+import type { ScraperConfig } from "../config";
 import { fetchWithRetry } from "./fetcher";
 import { runPool } from "./pool";
 

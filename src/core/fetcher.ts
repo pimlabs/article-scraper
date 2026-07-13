@@ -1,4 +1,4 @@
-import type { ScraperConfig } from "./config";
+import type { ScraperConfig } from "../config";
 
 export class FetchError extends Error {
   constructor(

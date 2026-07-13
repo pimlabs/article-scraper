@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { ScraperConfig } from "./config";
+import type { ScraperConfig } from "../config";
 import type { Article } from "./parser";
 
 export class Storage {

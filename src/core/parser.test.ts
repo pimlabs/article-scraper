@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defaultConfig } from "./config";
+import { defaultConfig } from "../config";
 import { ParseError, parseArticle } from "./parser";
 
 const REALISTIC_HTML = `

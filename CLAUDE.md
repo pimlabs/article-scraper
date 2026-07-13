@@ -35,24 +35,29 @@ Two layers, don't mix them:
 
 ## Architecture
 
-Bun + TypeScript CLI scraper. Subcommand-dispatch entry, pipeline per URL run through a worker pool:
+Bun + TypeScript CLI scraper. Subcommand-dispatch entry; each subcommand resolves its run (pure, no console I/O) then hands a URL list to the shared worker-pool pipeline:
 
 ```
-index.ts (subcommand dispatcher, node:util parseArgs)
-  -> commands/scrape.ts  runScrapeCommand()  — loads urls.txt, calls pipeline.ts
-  -> pipeline.ts         processUrls()       — shared worker-pool loop, reused by every command
-       -> fetcher.ts  fetchWithRetry()  — fetch with timeout + exponential backoff, throws FetchError
-       -> parser.ts   parseArticle()    — auto-extraction (readability), config.selectors as optional override
-       -> storage.ts  Storage class     — append JSONL + dedup tracking
+index.ts (subcommand dispatcher, node:util parseArgs: scrape, crawl)
+  -> commands/scrape.ts  resolveScrapeRun() + runScrapeCommand()  — loads urls.txt
+  -> commands/crawl.ts   resolveCrawlRun() + runCrawlCommand()    — discovery via core/crawler.ts
+       -> pipeline.ts    processUrls()  — shared worker-pool loop (onProgress/onError callbacks), reused by every command
+            -> core/fetcher.ts  fetchWithRetry()   — fetch with timeout + exponential backoff, throws FetchError
+            -> core/parser.ts   parseArticle()     — auto-extraction (readability) by default, config.selectors as optional per-field override, throws ParseError if title/content end up empty
+            -> core/storage.ts  Storage class      — append JSONL + dedup tracking
+            -> exporters/markdown.ts  exportMarkdown()  — optional, gated by config.outputFormats
 ```
 
-- `pool.ts` — `runPool(items, concurrency, handler)`: minimal concurrency-limited worker pool (cursor-based, no external deps). Used to fan out URL processing.
+- `core/` — the domain engine (fetcher/parser/pool/storage/crawler), zero CLI coupling, each module independently importable (e.g. for a future MCP tool wrapper) — don't couple internals to `commands/`.
+- `core/pool.ts` — `runPool(items, concurrency, handler)`: minimal concurrency-limited worker pool (cursor-based, no external deps). Used to fan out URL processing.
+- `core/crawler.ts` — `discoverListingUrls()`: finds candidate article URLs from a listing page + its pagination (`rel=next`/text/URL-pattern detection); noise is expected and self-corrects via `ParseError` when `processUrls` actually scrapes each candidate.
 - `config.ts` — `ScraperConfig` type + `defaultConfig` (fallback values, baked into the binary). `loadConfig()` reads `config.json` from cwd at runtime and merges it over the defaults — this is what keeps the compiled binary portable, since selectors/concurrency/etc. can be changed without a rebuild.
-- `storage.ts` — `Storage.init()` loads `output/visited.json` on startup so `index.ts` can filter out already-processed URLs, making reruns resumable. Successful scrapes append to `output/articles.jsonl`; failures append to `output/failed.jsonl` with the failure reason.
-- Each module is designed to be imported standalone (e.g. `fetchWithRetry` + `parseArticle`) if this is later wrapped as an MCP tool — avoid coupling module internals to the CLI flow in `index.ts`.
+- `core/storage.ts` — `Storage.init()` loads `output/visited.json` on startup so callers can filter out already-processed URLs, making reruns resumable. Successful scrapes append to `output/articles.jsonl`; failures append to `output/failed.jsonl` with the failure reason.
+- Each `commands/*.ts` file exports a pure `resolve*Run()` (no console output, directly unit-testable) and a thin `run*Command(argv)` (argv parsing + console output, delegates to `resolve*Run` and `pipeline.ts`).
 
 ## Key notes
 
-- Selectors in `config.ts` are site-specific and must be adjusted per target (default assumes generic `h1`/`article` structure).
+- Extraction is auto (`@extractus/article-extractor`, readability heuristic) by default — `config.selectors` is an **optional per-field override** (title/content/author/date), not a required or default-baked selector set. Use it only when the heuristic picks the wrong element on a given site.
 - `delayMs` in config is a per-worker delay between requests, intended to be polite to target servers — don't remove without reason.
 - Resume behavior depends on `output/visited.json` being kept in sync; `Storage.saveArticle` persists it after every successful save (not batched).
+- `output/discovered-urls.txt` (from `crawl`) is a diagnostic audit trail, not a ledger — overwritten every `crawl` run, unrelated to resume/dedup (`visited.json` still handles that).

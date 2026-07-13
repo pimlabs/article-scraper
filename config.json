@@ -8,5 +8,6 @@
   "visitedFile": "output/visited.json",
   "failedFile": "output/failed.jsonl",
   "outputFormats": ["jsonl"],
-  "selectors": {}
+  "selectors": {},
+  "crawl": { "maxPages": 5 }
 }

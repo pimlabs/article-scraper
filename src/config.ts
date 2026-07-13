@@ -32,6 +32,11 @@ export interface ScraperConfig {
   };
   /** Format output yang mau ditulis per artikel. "jsonl" (ledger, selalu jalan) aktif default. */
   outputFormats: OutputFormat[];
+  /** Pengaturan buat subcommand `crawl` (discovery listing page + pagination). */
+  crawl: {
+    /** Batas jumlah halaman listing yang di-traverse per crawl run. */
+    maxPages: number;
+  };
 }
 
 export const defaultConfig: ScraperConfig = {
@@ -45,6 +50,7 @@ export const defaultConfig: ScraperConfig = {
   failedFile: "output/failed.jsonl",
   selectors: {},
   outputFormats: ["jsonl"],
+  crawl: { maxPages: 5 },
 };
 
 /**
@@ -77,5 +83,6 @@ export async function loadConfig(path = "config.json"): Promise<ScraperConfig> {
     ...defaultConfig,
     ...overrides,
     selectors: { ...defaultConfig.selectors, ...overrides.selectors },
+    crawl: { ...defaultConfig.crawl, ...overrides.crawl },
   };
 }

@@ -1,9 +1,9 @@
 import type { ScraperConfig } from "./config";
+import { FetchError, fetchWithRetry } from "./core/fetcher";
+import { ParseError, parseArticle } from "./core/parser";
+import { runPool } from "./core/pool";
+import type { Storage } from "./core/storage";
 import { exportMarkdown } from "./exporters/markdown";
-import { FetchError, fetchWithRetry } from "./fetcher";
-import { ParseError, parseArticle } from "./parser";
-import { runPool } from "./pool";
-import type { Storage } from "./storage";
 
 export interface ProcessUrlsCallbacks {
   /** Dipanggil tiap 1 URL selesai (sukses/gagal). done+failed===total di panggilan terakhir. */

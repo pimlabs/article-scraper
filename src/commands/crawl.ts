@@ -1,8 +1,8 @@
 import { parseArgs } from "node:util";
 import { loadConfig } from "../config";
-import { discoverListingUrls } from "../crawler";
+import { discoverListingUrls } from "../core/crawler";
+import { Storage } from "../core/storage";
 import { processUrls } from "../pipeline";
-import { Storage } from "../storage";
 
 /** Usage: article-scraper crawl <listing-url> [-m|--max-pages N] [-c|--concurrency N] */
 export async function runCrawlCommand(argv: string[]): Promise<void> {

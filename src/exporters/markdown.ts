@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import TurndownService from "turndown";
 import type { ScraperConfig } from "../config";
-import type { Article } from "../parser";
+import type { Article } from "../core/parser";
 
 const turndown = new TurndownService({
   headingStyle: "atx",

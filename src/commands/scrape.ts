@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { loadConfig, type ScraperConfig } from "../config";
+import { Storage } from "../core/storage";
 import { processUrls } from "../pipeline";
-import { Storage } from "../storage";
 
 async function loadUrls(path: string): Promise<string[]> {
   const text = await Bun.file(path).text();

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { rm } from "node:fs/promises";
 import { defaultConfig } from "./config";
+import { Storage } from "./core/storage";
 import { processUrls } from "./pipeline";
-import { Storage } from "./storage";
 
 const REALISTIC_HTML = `
 <html>

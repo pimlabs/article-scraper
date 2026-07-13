@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { rm } from "node:fs/promises";
 import { defaultConfig } from "../config";
-import type { Article } from "../parser";
+import type { Article } from "../core/parser";
 import { exportMarkdown, hashUrl, slugify } from "./markdown";
 
 describe("slugify", () => {

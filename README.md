@@ -74,18 +74,19 @@ Binary ini bisa dipindah ke mesin lain tanpa perlu install Bun/Node — cocok bu
 ```
 src/
 ├── index.ts          # CLI entry: subcommand dispatch (scrape, crawl)
+├── pipeline.ts        # processUrls() — worker-pool loop, dipakai semua command
+├── config.ts          # semua pengaturan: concurrency, timeout, retry, selector
 ├── commands/
 │   ├── scrape.ts      # subcommand scrape: parseArgs, load urls.txt, jalanin pipeline
 │   └── crawl.ts       # subcommand crawl: discovery listing+pagination, lalu jalanin pipeline yang sama
-├── crawler.ts         # discoverListingUrls() — link discovery + pagination detection
-├── pipeline.ts        # processUrls() — worker-pool loop, dipakai semua command
-├── config.ts          # semua pengaturan: concurrency, timeout, retry, selector
-├── fetcher.ts         # fetch + timeout + retry + backoff
-├── parser.ts          # auto-extract artikel (readability) + override selector opsional
-├── pool.ts            # worker pool (concurrency control)
-├── storage.ts         # simpan hasil (JSONL) + dedup tracking
+├── core/              # domain engine, gak ada CLI coupling — importable standalone (mis. buat MCP tool)
+│   ├── fetcher.ts      # fetch + timeout + retry + backoff
+│   ├── parser.ts       # auto-extract artikel (readability) + override selector opsional
+│   ├── pool.ts         # worker pool (concurrency control)
+│   ├── storage.ts      # simpan hasil (JSONL) + dedup tracking
+│   └── crawler.ts      # discoverListingUrls() — link discovery + pagination detection
 └── exporters/
     └── markdown.ts     # export .md opsional
 ```
 
-Tiap fungsi terpisah per file dengan tanggung jawab jelas — kalau nanti mau dibungkus jadi MCP tool, tinggal import `fetchWithRetry` + `parseArticle` ke dalam tool handler MCP tanpa ubah logic inti.
+Tiap fungsi terpisah per file dengan tanggung jawab jelas — kalau nanti mau dibungkus jadi MCP tool, tinggal import langsung dari `core/` (mis. `fetchWithRetry` + `parseArticle`) ke dalam tool handler MCP tanpa ubah logic inti.

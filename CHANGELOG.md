@@ -8,6 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - External `config.json`, read at runtime so the compiled binary stays portable.
 - Biome lint/format, `bun:test` scaffold, GitHub Actions CI, and a tag-triggered release workflow.
 - Markdown export: opt-in `outputFormats: ["jsonl", "markdown"]` writes one `.md` file per article (frontmatter + converted HTML content) to `output/md/`, alongside the existing JSONL ledger.
+- `crawl` subcommand: discover article URLs from a listing page and its pagination (`rel=next`/text/URL-pattern detection, concurrent fetch for numbered pagination), then scrape them through the same pipeline as `scrape`. `config.crawl.maxPages` (default 5) caps how many listing pages are traversed; discovered candidates are logged to `output/discovered-urls.txt`.
 
 ### Changed
 - **BREAKING**: extraction engine switched from selector-only to auto-extraction (`@extractus/article-extractor`, readability heuristic) as the default, with `config.selectors` now an optional per-field override instead of a required/default-baked config. `parseArticle` is now `async`.

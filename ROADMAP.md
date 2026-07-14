@@ -16,15 +16,15 @@ Goal: reliable single-machine scraper with resumable, config-driven runs.
 - [x] Module-first pipeline (no console I/O in `pipeline.ts`/`resolveScrapeRun`, injectable reporting callbacks) — see `openspec/changes/archive/2026-07-10-decouple-cli-io/`
 - [x] Listing/category page crawl + pagination discovery (`crawl` subcommand) — see `openspec/changes/archive/2026-07-13-add-listing-crawl/`
 - [x] `src/core/` reorganization + fetcher/pool/storage test coverage — see `openspec/changes/archive/2026-07-13-restructure-core-module-tests/`
-- [ ] First tagged release (`v0.1.0`) — status: not started
+- [x] First tagged release (`v0.1.0`) — <https://github.com/pimlabs/article-scraper/releases/tag/v0.1.0>
 
 ## M2 — Public release under pimlabs
 
 Goal: publish to GitHub under the pimlabs org with a working release pipeline.
 
-- [ ] GitHub repo under pimlabs, CI on push/PR — status: not started
-- [ ] Release workflow: build binary + attach to GitHub Release on tag push — status: proposed
-- [ ] SECURITY.md baseline — status: proposed
+- [x] GitHub repo under pimlabs, CI on push/PR — <https://github.com/pimlabs/article-scraper>
+- [x] Release workflow: build binary + attach to GitHub Release on tag push — verified working on `v0.1.0` (`article-scraper-linux-x64` attached)
+- [x] SECURITY.md baseline
 
 ## Backlog (not scheduled)
 

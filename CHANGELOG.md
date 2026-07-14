@@ -4,6 +4,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-07-14
+
 ### Added
 - External `config.json`, read at runtime so the compiled binary stays portable.
 - Biome lint/format, `bun:test` scaffold, GitHub Actions CI, and a tag-triggered release workflow.
@@ -19,3 +21,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Fixed
 - Operator precedence bug in `parser.ts` date extraction (`??` mixed with `||`).
+
+[Unreleased]: https://github.com/pimlabs/article-scraper/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/pimlabs/article-scraper/releases/tag/v0.1.0
